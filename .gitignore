@@ -1,0 +1,34 @@
+## Visual Studio / MSBuild
+.vs/
+obj/
+bin/
+*.user
+*.suo
+*.userosscache
+*.sln.docobj
+
+## Node / Frontend build
+node_modules/
+npm-debug.log*
+
+## NuGet packages (restore on build)
+packages/
+!packages/NuGet.exe
+*.nupkg
+
+## ───────────────────────────────────────────────────
+## SENSITIVE — NEVER commit these files
+## ───────────────────────────────────────────────────
+# Web.config contains DB credentials and secret keys.
+# Keep Web.config.example (with placeholder values) in source control instead.
+Web.config
+# Publish profiles can contain server credentials
+PublishProfiles/
+*.pubxml
+*.pubxml.user
+
+## OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~

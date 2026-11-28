@@ -1,0 +1,134 @@
+﻿@model System.Collections.Generic.List<Portfolio.Models.Skill>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Skills & Timeline";
+    var experiences = ViewBag.Experiences as System.Collections.Generic.List<Portfolio.Models.Experience>;
+}
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+    <!-- CỘT TRÁI: SKILLS -->
+    <div class="card rounded-2xl p-6">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-200">Tech Stack Pills</h2>
+        </div>
+
+        <!-- Form Add Skill -->
+        <form id="skill-form" class="mb-6 flex gap-2">
+            <input name="Name" placeholder="Skill name (e.g. C#)" required class="inp flex-1" />
+            <select name="Category" class="inp w-32">
+                <option value="Backend">Backend</option>
+                <option value="Frontend">Frontend</option>
+                <option value="Database">Database</option>
+                <option value="Tools">Tools</option>
+            </select>
+            <button type="submit" class="rounded-lg bg-accent px-4 text-xs font-semibold text-ink hover:bg-emerald-400">Add</button>
+        </form>
+
+        <ul class="divide-y divide-white/5">
+            @foreach (var s in Model)
+            {
+                <li class="flex items-center justify-between py-2.5">
+                    <div class="flex items-center gap-3">
+                        <button type="button" class="js-toggle-skill pill rounded px-2 py-1 text-[10px] transition @(s.IsVisible ? "bg-accent/15 text-accent" : "bg-white/5 text-zinc-500")" data-id="@s.Id" data-value="@(s.IsVisible ? "true" : "false")">
+                            @(s.IsVisible ? "Visible" : "Hidden")
+                        </button>
+                        <span class="text-sm text-zinc-200">@s.Name</span>
+                        <span class="pill text-[10px] text-zinc-600">@s.Category</span>
+                    </div>
+                    <button type="button" class="js-delete-skill text-zinc-500 hover:text-red-400" data-id="@s.Id">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <!-- CỘT PHẢI: EXPERIENCES -->
+    <div class="card rounded-2xl p-6">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-200">Timeline Entries</h2>
+        </div>
+
+        <!-- Form Add Experience -->
+        <form id="exp-form" class="mb-6 space-y-2">
+            <input name="Period" placeholder="Period (e.g. 2025 - Present)" required class="inp" />
+            <input name="RoleOrDegree" placeholder="Role or Degree" required class="inp" />
+            <input name="Organization" placeholder="Organization / School" class="inp" />
+            <textarea name="Description" placeholder="Description" rows="2" class="inp resize-none"></textarea>
+            <button type="submit" class="w-full rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink hover:bg-emerald-400">Add Timeline Entry</button>
+        </form>
+
+        <ul class="divide-y divide-white/5">
+            @if (experiences != null)
+            {
+                foreach (var e in experiences)
+                {
+                    <li class="flex items-start justify-between py-3">
+                        <div>
+                            <p class="pill text-[11px] text-accent">@e.Period</p>
+                            <p class="text-sm font-medium text-zinc-200">@e.RoleOrDegree</p>
+                            <p class="text-xs text-zinc-500">@e.Organization</p>
+                        </div>
+                        <button type="button" class="js-delete-exp text-zinc-500 hover:text-red-400" data-id="@e.Id">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+    lucide.createIcons();
+
+    // --- SKILLS ---
+    document.getElementById('skill-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        var form = e.target;
+        var res = await postForm('@Url.Action("SaveSkill", "Admin")', {
+            Name: form.Name.value, Category: form.Category.value, IsVisible: true, DisplayOrder: 0
+        });
+        if(res.ok) { toast('Skill added'); setTimeout(() => location.reload(), 500); }
+        else toast('Error adding skill', true);
+    });
+
+    document.querySelectorAll('.js-delete-skill').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if(!confirm('Delete this skill?')) return;
+            var res = await postForm('@Url.Action("DeleteSkill", "Admin")', { id: btn.dataset.id });
+            if(res.ok) { toast('Deleted'); setTimeout(() => location.reload(), 500); }
+        });
+    });
+
+    document.querySelectorAll('.js-toggle-skill').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            var next = btn.dataset.value !== 'true';
+            var res = await postForm('@Url.Action("ToggleSkill", "Admin")', { id: btn.dataset.id, value: next });
+            if(res.ok) { toast('Updated'); setTimeout(() => location.reload(), 500); }
+        });
+    });
+
+    // --- EXPERIENCES ---
+    document.getElementById('exp-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        var form = e.target;
+        var res = await postForm('@Url.Action("SaveExperience", "Admin")', {
+            Period: form.Period.value, RoleOrDegree: form.RoleOrDegree.value,
+            Organization: form.Organization.value, Description: form.Description.value, DisplayOrder: 0
+        });
+        if(res.ok) { toast('Timeline added'); setTimeout(() => location.reload(), 500); }
+        else toast('Error adding timeline', true);
+    });
+
+    document.querySelectorAll('.js-delete-exp').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if(!confirm('Delete this timeline entry?')) return;
+            var res = await postForm('@Url.Action("DeleteExperience", "Admin")', { id: btn.dataset.id });
+            if(res.ok) { toast('Deleted'); setTimeout(() => location.reload(), 500); }
+        });
+    });
+    </script>
+}

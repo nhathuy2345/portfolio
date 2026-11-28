@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-nguyendinhnhathuy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "tw:build": "tailwindcss -i ./Content/tailwind-input.css -o ./Content/tailwind.css --minify",
+    "tw:watch": "tailwindcss -i ./Content/tailwind-input.css -o ./Content/tailwind.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

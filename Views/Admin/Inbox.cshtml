@@ -1,0 +1,68 @@
+﻿@model System.Collections.Generic.List<Portfolio.Models.ContactMessage>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Inbox";
+}
+
+<div class="card rounded-2xl">
+    @if (!Model.Any())
+    {
+        <div class="p-10 text-center text-sm text-zinc-500">No messages yet.</div>
+    }
+    else
+    {
+        <ul class="divide-y divide-white/10">
+            @foreach (var m in Model)
+            {
+                <li class="p-5 transition hover:bg-white/[0.02] @(m.IsRead ? "opacity-60" : "")">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-semibold text-zinc-100">@m.SenderName</h3>
+                                <span class="pill text-[11px] text-zinc-500">&lt;@m.SenderEmail&gt;</span>
+                                @if (!m.IsRead)
+                                {
+                                    <span class="pill rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent">NEW</span>
+                                }
+                            </div>
+                            <p class="mt-1 text-sm font-medium text-zinc-300">@m.Subject</p>
+                            <p class="mt-2 max-w-3xl text-sm text-zinc-400">@m.Message</p>
+                            <p class="pill mt-3 text-[11px] text-zinc-600">@m.CreatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+                        </div>
+
+                        <div class="flex shrink-0 gap-2">
+                            <button type="button" class="js-toggle-msg rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-400 hover:text-white" data-id="@m.Id" data-value="@(m.IsRead ? "true" : "false")">
+                                Mark as @(m.IsRead ? "Unread" : "Read")
+                            </button>
+                            <button type="button" class="js-delete-msg rounded-lg border border-white/10 p-1.5 text-zinc-400 hover:text-red-400" data-id="@m.Id">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script>
+    lucide.createIcons();
+
+    document.querySelectorAll('.js-toggle-msg').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            var next = btn.dataset.value !== 'true'; // Nếu đang true (Read) -> chuyển thành false (Unread)
+            var res = await postForm('@Url.Action("ToggleMessageRead", "Admin")', { id: btn.dataset.id, value: next });
+            if(res.ok) { toast('Status updated'); setTimeout(() => location.reload(), 500); }
+        });
+    });
+
+    document.querySelectorAll('.js-delete-msg').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if(!confirm('Delete this message?')) return;
+            var res = await postForm('@Url.Action("DeleteMessage", "Admin")', { id: btn.dataset.id });
+            if(res.ok) { toast('Deleted'); setTimeout(() => location.reload(), 500); }
+        });
+    });
+    </script>
+}

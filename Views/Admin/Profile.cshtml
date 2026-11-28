@@ -1,0 +1,66 @@
+﻿@model Portfolio.Models.ProfileSettings
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Profile & Settings";
+}
+
+<div class="card max-w-4xl rounded-2xl p-8">
+    @using (Html.BeginForm("Profile", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <label class="lbl">Full Name</label>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "inp", required = "required" })
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="lbl">Headline</label>
+                @Html.TextBoxFor(m => m.Headline, new { @class = "inp" })
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="lbl">Bio</label>
+                @Html.TextAreaFor(m => m.Bio, new { @class = "inp resize-none", rows = 4 })
+            </div>
+
+            <div>
+                <label class="lbl">Location</label>
+                @Html.TextBoxFor(m => m.Location, new { @class = "inp" })
+            </div>
+
+            <div>
+                <label class="lbl">Email</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "inp", type = "email" })
+            </div>
+
+            <div>
+                <label class="lbl">GitHub URL</label>
+                @Html.TextBoxFor(m => m.GithubUrl, new { @class = "inp" })
+            </div>
+
+            <div>
+                <label class="lbl">LinkedIn URL</label>
+                @Html.TextBoxFor(m => m.LinkedinUrl, new { @class = "inp" })
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="lbl">Status Text (Hiển thị dưới badge)</label>
+                @Html.TextBoxFor(m => m.StatusText, new { @class = "inp" })
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-3 pt-4 border-t border-white/10">
+                @Html.CheckBoxFor(m => m.AvailabilityStatus, new { @class = "h-5 w-5 rounded border-white/20 bg-white/5 accent-accent" })
+                <label class="text-sm text-zinc-300">Available for work (Bật/tắt trạng thái tìm việc)</label>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-end">
+            <button type="submit" class="rounded-lg bg-accent px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-emerald-400">
+                Save Changes
+            </button>
+        </div>
+    }
+</div>

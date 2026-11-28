@@ -1,0 +1,210 @@
+﻿@model System.Collections.Generic.List<Portfolio.Models.Project>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Projects Manager";
+}
+
+<div class="card mb-4 rounded-2xl p-6">
+    <div class="mb-5 flex items-center justify-between">
+        <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Project editor</p>
+        <button type="button" id="btn-new"
+                class="rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-emerald-400">
+            + New project
+        </button>
+    </div>
+
+    <form id="project-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <input type="hidden" name="Id" value="0" />
+
+        <div class="sm:col-span-2">
+            <label class="lbl">Title</label>
+            <input name="Title" required class="inp" />
+        </div>
+
+        <div>
+            <label class="lbl">Slug (auto if empty)</label>
+            <input name="Slug" class="inp" />
+        </div>
+        <div>
+            <label class="lbl">Display Order</label>
+            <input name="DisplayOrder" type="number" value="0" class="inp" />
+        </div>
+
+        <div class="sm:col-span-2">
+            <label class="lbl">Short Description</label>
+            <textarea name="ShortDescription" rows="2" class="inp resize-none"></textarea>
+        </div>
+
+        <div class="sm:col-span-2">
+            <label class="lbl">Tech Stack (comma separated)</label>
+            <input name="TechStack" placeholder="C#, ASP.NET MVC 5, SQL Server" class="inp" />
+        </div>
+
+        <div>
+            <label class="lbl">Live Demo URL</label>
+            <input name="LiveDemoUrl" class="inp" />
+        </div>
+        <div>
+            <label class="lbl">GitHub URL</label>
+            <input name="GithubUrl" class="inp" />
+        </div>
+
+        <div class="sm:col-span-2">
+            <label class="lbl">Thumbnail URL</label>
+            <input name="ThumbnailUrl" class="inp" />
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-zinc-400">
+            <input type="checkbox" name="IsFeatured" value="true" class="h-4 w-4 rounded border-white/20 bg-white/5 accent-accent" />
+            Featured
+        </label>
+
+        <div class="flex justify-end gap-2 sm:col-span-2">
+            <button type="button" id="btn-reset"
+                    class="rounded-lg border border-white/10 px-4 py-2 text-xs text-zinc-400 transition hover:text-white">
+                Clear
+            </button>
+            <button type="submit"
+                    class="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink transition hover:bg-emerald-400">
+                Save project
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- ───────────────────────────── TABLE -->
+<div class="card overflow-hidden rounded-2xl">
+    <table class="w-full text-left text-sm">
+        <thead class="border-b border-white/10 text-zinc-500">
+            <tr class="pill text-[11px] uppercase tracking-widest">
+                <th class="px-5 py-3">#</th>
+                <th class="px-5 py-3">Title</th>
+                <th class="px-5 py-3">Featured</th>
+                <th class="px-5 py-3">Order</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+            @foreach (var p in Model)
+            {
+                <tr class="transition hover:bg-white/[0.02]" data-id="@p.Id">
+                    <td class="px-5 py-3 pill text-xs text-zinc-600">@p.Id</td>
+                    <td class="px-5 py-3">
+                        <p class="font-medium text-zinc-100">@p.Title</p>
+                        <p class="pill text-[11px] text-zinc-600">@p.Slug</p>
+                    </td>
+                    <td class="px-5 py-3">
+                        <button type="button" class="js-featured pill rounded px-2 py-1 text-[10px] uppercase tracking-widest transition
+                                @(p.IsFeatured ? "bg-accent/15 text-accent" : "bg-white/5 text-zinc-500")"
+                                data-id="@p.Id" data-value="@(p.IsFeatured ? "true" : "false")">
+                            @(p.IsFeatured ? "Featured" : "Standard")
+                        </button>
+                    </td>
+                    <td class="px-5 py-3">
+                        <input type="number" value="@p.DisplayOrder" data-id="@p.Id"
+                               class="js-order w-16 rounded border border-white/10 bg-white/[0.02] px-2 py-1 pill text-xs text-zinc-200 outline-none focus:border-accent/50" />
+                    </td>
+                    <td class="px-5 py-3">
+                        <div class="flex items-center justify-end gap-2">
+                            <button type="button" class="js-edit rounded-lg border border-white/10 p-1.5 text-zinc-400 transition hover:text-accent"
+                                    data-id="@p.Id">
+                                <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                            </button>
+                            <button type="button" class="js-delete rounded-lg border border-white/10 p-1.5 text-zinc-400 transition hover:text-red-400"
+                                    data-id="@p.Id">
+                                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script type="application/json" id="projects-data">@Html.Raw(Json.Encode(Model))</script>
+
+@section Scripts {
+    <script>
+    lucide.createIcons();
+
+    var PROJECTS = JSON.parse(document.getElementById('projects-data').textContent);
+    var form = document.getElementById('project-form');
+
+    function fillForm(p) {
+        form.Id.value              = p.Id || 0;
+        form.Title.value           = p.Title || '';
+        form.Slug.value            = p.Slug || '';
+        form.DisplayOrder.value    = p.DisplayOrder || 0;
+        form.ShortDescription.value= p.ShortDescription || '';
+        form.TechStack.value       = p.TechStack || '';
+        form.LiveDemoUrl.value     = p.LiveDemoUrl || '';
+        form.GithubUrl.value       = p.GithubUrl || '';
+        form.ThumbnailUrl.value    = p.ThumbnailUrl || '';
+        form.IsFeatured.checked    = !!p.IsFeatured;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btn-new').addEventListener('click', function () { fillForm({}); });
+
+    document.getElementById('btn-reset').addEventListener('click', function () {
+        form.reset(); form.Id.value = 0; form.DisplayOrder.value = 0;
+    });
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        var payload = {
+            Id:               form.Id.value,
+            Title:            form.Title.value,
+            Slug:             form.Slug.value,
+            DisplayOrder:     form.DisplayOrder.value || 0,
+            ShortDescription: form.ShortDescription.value,
+            TechStack:        form.TechStack.value,
+            LiveDemoUrl:      form.LiveDemoUrl.value,
+            GithubUrl:        form.GithubUrl.value,
+            ThumbnailUrl:     form.ThumbnailUrl.value,
+            IsFeatured:       form.IsFeatured.checked
+        };
+
+        var res = await postForm('@Url.Action("SaveProject", "Admin")', payload);
+        if (res.ok) { toast('Saved'); setTimeout(function () { location.reload(); }, 500); }
+        else { toast((res.errors || ['Save failed']).join(' '), true); }
+    });
+
+    /* inline toggles */
+    document.querySelectorAll('.js-featured').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            var next = btn.dataset.value !== 'true';
+            var res = await postForm('@Url.Action("ToggleProjectFeatured", "Admin")',
+                { id: btn.dataset.id, value: next });
+            if (res.ok) { toast('Updated'); setTimeout(function () { location.reload(); }, 400); }
+            else toast('Update failed', true);
+        });
+    });
+
+    document.querySelectorAll('.js-order').forEach(function (inp) {
+        inp.addEventListener('change', async function () {
+            var res = await postForm('@Url.Action("UpdateProjectOrder", "Admin")',
+                { id: inp.dataset.id, order: inp.value || 0 });
+            toast(res.ok ? 'Order saved' : 'Update failed', !res.ok);
+        });
+    });
+
+    document.querySelectorAll('.js-edit').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var p = PROJECTS.find(function (x) { return String(x.Id) === btn.dataset.id; });
+            if (p) fillForm(p);
+        });
+    });
+
+    document.querySelectorAll('.js-delete').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            if (!confirm('Delete this project?')) return;
+            var res = await postForm('@Url.Action("DeleteProject", "Admin")', { id: btn.dataset.id });
+            if (res.ok) { toast('Deleted'); setTimeout(function () { location.reload(); }, 400); }
+            else toast('Delete failed', true);
+        });
+    });
+    </script>
+}

@@ -1,0 +1,100 @@
+﻿@model Portfolio.Models.ViewModels.DashboardViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Dashboard";
+}
+
+<!-- ─────────────────────────── STATS -->
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="card rounded-2xl p-6">
+        <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Total Projects</p>
+        <p class="pill mt-3 text-3xl font-semibold text-zinc-50">@Model.TotalProjects</p>
+    </div>
+    <div class="card rounded-2xl p-6">
+        <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Unread Messages</p>
+        <p class="pill mt-3 text-3xl font-semibold @(Model.UnreadMessages > 0 ? "text-accent" : "text-zinc-50")">@Model.UnreadMessages</p>
+    </div>
+    <div class="card rounded-2xl p-6">
+        <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Active Skills</p>
+        <p class="pill mt-3 text-3xl font-semibold text-zinc-50">@Model.ActiveSkills</p>
+    </div>
+</div>
+
+<!-- ─────────────────────────── AVAILABILITY + RECENT -->
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+
+    <div class="card rounded-2xl p-6 lg:col-span-1">
+        <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Availability</p>
+        <p class="mt-2 text-sm text-zinc-400">Controls the public status badge.</p>
+
+        <div class="mt-5 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3">
+            <span id="avail-label" class="text-sm font-medium @(Model.AvailabilityStatus ? "text-accent" : "text-zinc-500")">
+                @(Model.AvailabilityStatus ? "Available for work" : "Not available")
+            </span>
+
+            <button type="button" id="avail-toggle" role="switch" aria-checked="@(Model.AvailabilityStatus ? "true" : "false")"
+                    class="relative h-6 w-11 rounded-full transition @(Model.AvailabilityStatus ? "bg-accent" : "bg-zinc-700")">
+                <span id="avail-knob"
+                      class="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all @(Model.AvailabilityStatus ? "left-[22px]" : "left-0.5")"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="card rounded-2xl p-6 lg:col-span-2">
+        <div class="mb-4 flex items-center justify-between">
+            <p class="pill text-[11px] uppercase tracking-widest text-zinc-500">Recent messages</p>
+            <a href="@Url.Action("Inbox", "Admin")" class="pill text-[11px] text-zinc-500 transition hover:text-accent">Inbox ↗</a>
+        </div>
+
+        @if (!Model.RecentMessages.Any())
+        {
+            <p class="py-6 text-center text-sm text-zinc-600">No messages yet.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-white/5">
+                @foreach (var m in Model.RecentMessages)
+                {
+                    <li class="flex items-center justify-between gap-4 py-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-sm text-zinc-200">
+                                @m.SenderName
+                            @if (!m.IsRead)
+                            {<span class="ml-2 pill rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent">NEW</span>}
+                        </p>
+                        <p class="truncate text-xs text-zinc-500">@m.Subject</p>
+                    </div>
+                    <span class="pill shrink-0 text-[11px] text-zinc-600">@m.CreatedAt.ToString("dd MMM yyyy")</span>
+                </li>
+            }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+    (function () {
+        var btn   = document.getElementById('avail-toggle');
+        var knob  = document.getElementById('avail-knob');
+        var label = document.getElementById('avail-label');
+        if (!btn) return;
+
+        var on = btn.getAttribute('aria-checked') === 'true';
+
+        btn.addEventListener('click', async function () {
+            on = !on;
+
+            // optimistic UI
+            btn.setAttribute('aria-checked', on ? 'true' : 'false');
+            btn.className = 'relative h-6 w-11 rounded-full transition ' + (on ? 'bg-accent' : 'bg-zinc-700');
+            knob.className  = 'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ' + (on ? 'left-[22px]' : 'left-0.5');
+            label.className = 'text-sm font-medium ' + (on ? 'text-accent' : 'text-zinc-500');
+            label.textContent = on ? 'Available for work' : 'Not available';
+
+            var res = await postForm('@Url.Action("ToggleAvailability", "Admin")', { value: on });
+            toast(res.ok ? 'Availability updated' : 'Update failed', !res.ok);
+        });
+    })();
+    </script>
+}
